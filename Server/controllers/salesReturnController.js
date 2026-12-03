@@ -456,8 +456,8 @@ const saveSalesReturn = async (req, res) => {
                 inv_vehicle_code, inv_color, inv_color_code, inv_total, inv_product_id,
                 status, inv_gstin, inv_basic_amt, inv_discount_amt, inv_hsncode,
                 inv_taxable_amt, inv_sgst, inv_cgst, inv_cess, return_date,
-                inv_pincode
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                inv_pincode, purchaseItemId
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         const returnParams = [
@@ -468,16 +468,21 @@ const saveSalesReturn = async (req, res) => {
             inv.inv_vehicle_code, inv.inv_color, inv.inv_color_code, inv.inv_total, inv.inv_product_id,
             1, inv.inv_gstin, inv.inv_basic_amt, inv.inv_discount_amt, inv.inv_hsncode,
             inv.inv_taxable_amt, inv.inv_sgst, inv.inv_cgst, inv.inv_cess, returnDate || new Date(),
-            inv.inv_pincode
+            inv.inv_pincode, inv.purchaseItemId || null
         ];
 
         await conn.execute(insertReturnSql, returnParams);
 
         // 3. Update purchaseitem status back to 'Available'
-        if (inv.inv_chassis) {
-            // 🔹 Find the EXACT purchaseitem record for this branch+chassis so we do NOT
-            // affect other entries with the same chassis_no on different branches
-            // or past entries of the same chassis_no on this branch.
+        if (inv.purchaseItemId && inv.purchaseItemId > 0) {
+            await conn.execute(
+                `UPDATE purchaseitem
+                 SET item_status = 'Available', retn_status = 'Available'
+                 WHERE purchaseItemId = ?`,
+                [inv.purchaseItemId]
+            );
+        } else if (inv.inv_chassis) {
+            // Fallback for older invoices without purchaseItemId
             const [piRows] = await conn.execute(
                 `SELECT pi.purchaseItemBillId
                  FROM purchaseitem pi
@@ -485,6 +490,7 @@ const saveSalesReturn = async (req, res) => {
                  WHERE pi.chassis_no = ?
                    AND pi.item_status = 'Delivered'
                    AND pb.purch_branchId = ?
+                 ORDER BY pi.purchaseItemId DESC
                  LIMIT 1`,
                 [inv.inv_chassis, inv.inv_branch]
             );
@@ -498,7 +504,9 @@ const saveSalesReturn = async (req, res) => {
                     [inv.inv_chassis, purchaseItemBillId]
                 );
             }
+        }
 
+        if (inv.inv_chassis) {
             // 4. Increment stock in tbl_stock
             // We need to fetch product info from the invoice
             // Note: inv_product_id was added in previous tasks, ensuring it's used.

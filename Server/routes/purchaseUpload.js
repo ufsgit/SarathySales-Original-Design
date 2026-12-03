@@ -144,7 +144,7 @@ router.post('/upload', upload.single('excelFile'), async (req, res) => {
             }
             chassisInFile.add(chassisNo);
 
-            const [dupChasis] = await conn.execute('SELECT chassis_no FROM purchaseitem WHERE chassis_no = ?', [chassisNo]);
+            const [dupChasis] = await conn.execute('SELECT chassis_no FROM purchaseitem WHERE chassis_no = ? AND LOWER(item_status) = \'available\'', [chassisNo]);
             if (dupChasis.length > 0) {
                 await conn.rollback();
                 return res.status(400).json({

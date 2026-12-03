@@ -117,7 +117,7 @@ const savePurchaseInvoice = async (req, res) => {
             // Check within the database
             for (const chassis of chassisNos) {
                 const [existingChassis] = await conn.execute(
-                    'SELECT purchaseItemId FROM purchaseitem WHERE chassis_no = ?',
+                    'SELECT purchaseItemId FROM purchaseitem WHERE chassis_no = ? AND LOWER(item_status) = \'available\'',
                     [chassis]
                 );
                 if (existingChassis.length > 0) {
@@ -631,7 +631,7 @@ const updatePurchaseInvoice = async (req, res) => {
         const chassisNos = (items || []).map(i => i.chassisNo).filter(c => !!c);
         for (const chassis of chassisNos) {
             const [existingChassis] = await conn.execute(
-                'SELECT purchaseItemId FROM purchaseitem WHERE chassis_no = ? AND purchaseItemBillId <> ?',
+                'SELECT purchaseItemId FROM purchaseitem WHERE chassis_no = ? AND purchaseItemBillId <> ? AND LOWER(item_status) = \'available\'',
                 [chassis, billId]
             );
             if (existingChassis.length > 0) {

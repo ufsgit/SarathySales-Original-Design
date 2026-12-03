@@ -143,7 +143,7 @@ const getStockVerificationAll = async (req, res) => {
             // Wait, the original code used countParams differently.
         }
 
-        const [countRows] = await db.execute(countSql, countParams);
+        const [countRows] = await db.query(countSql, countParams);
 
         res.json({ success: true, data: rows, total: countRows[0] ? countRows[0].total : 0, page, limit });
     } catch (err) {
@@ -299,7 +299,7 @@ const getStockVerification = async (req, res) => {
             ? `SELECT COUNT(*) as total FROM (${baseCountSql}) x`
             : `SELECT (SELECT COUNT(*) FROM (${baseCountSql}) x) * (SELECT COUNT(*) FROM tbl_branch) as total`;
 
-        const [countRows] = await db.execute(countSql, countParams);
+        const [countRows] = await db.query(countSql, countParams);
 
         res.json({
             success: true,
@@ -545,7 +545,11 @@ const getStockSplitup = async (req, res) => {
             LEFT JOIN tbl_branch b
                 ON b.b_id = stock_base.branch_id
             LEFT JOIN tbl_invoice_labour si
-                ON si.inv_chassis = stock_base.chassis_no
+                ON (
+                    (si.purchaseItemId IS NOT NULL AND si.purchaseItemId > 0 AND si.purchaseItemId = stock_base.purchaseItemId)
+                    OR
+                    ((si.purchaseItemId IS NULL OR si.purchaseItemId = 0) AND si.inv_chassis = stock_base.chassis_no AND si.inv_inv_date > stock_base.invoice_date)
+                )
                 AND si.inv_inv_date <= ? AND si.status != 0
         `;
 
@@ -916,7 +920,11 @@ const getStockSplitupQuery = (req) => {
         LEFT JOIN tbl_branch b
             ON b.b_id = stock_base.branch_id
         LEFT JOIN tbl_invoice_labour si
-            ON si.inv_chassis = stock_base.chassis_no
+            ON (
+                (si.purchaseItemId IS NOT NULL AND si.purchaseItemId > 0 AND si.purchaseItemId = stock_base.purchaseItemId)
+                OR
+                ((si.purchaseItemId IS NULL OR si.purchaseItemId = 0) AND si.inv_chassis = stock_base.chassis_no AND si.inv_inv_date > stock_base.invoice_date)
+            )
             AND si.inv_inv_date <= ? AND si.status != 0
     `;
 
@@ -1129,7 +1137,11 @@ const getStockSplitupAll = async (req, res) => {
             LEFT JOIN tbl_branch b
                 ON b.b_id = stock_base.branch_id
             LEFT JOIN tbl_invoice_labour si
-                ON si.inv_chassis = stock_base.chassis_no
+                ON (
+                    (si.purchaseItemId IS NOT NULL AND si.purchaseItemId > 0 AND si.purchaseItemId = stock_base.purchaseItemId)
+                    OR
+                    ((si.purchaseItemId IS NULL OR si.purchaseItemId = 0) AND si.inv_chassis = stock_base.chassis_no AND si.inv_inv_date > stock_base.invoice_date)
+                )
                 AND si.inv_inv_date <= ? AND si.status != 0
         `;
 
@@ -1302,7 +1314,11 @@ const getExcelStockSplitupAllQuery = (req) => {
         LEFT JOIN tbl_branch b
             ON b.b_id = stock_base.branch_id
         LEFT JOIN tbl_invoice_labour si
-            ON si.inv_chassis = stock_base.chassis_no
+            ON (
+                (si.purchaseItemId IS NOT NULL AND si.purchaseItemId > 0 AND si.purchaseItemId = stock_base.purchaseItemId)
+                OR
+                ((si.purchaseItemId IS NULL OR si.purchaseItemId = 0) AND si.inv_chassis = stock_base.chassis_no AND si.inv_inv_date > stock_base.invoice_date)
+            )
             AND si.inv_inv_date <= ? AND si.status != 0
     `;
 
@@ -1590,7 +1606,11 @@ const getStockSplitupTotals = async (req, res) => {
             LEFT JOIN tbl_branch b
                 ON b.b_id = stock_base.branch_id
             LEFT JOIN tbl_invoice_labour si
-                ON si.inv_chassis = stock_base.chassis_no
+                ON (
+                    (si.purchaseItemId IS NOT NULL AND si.purchaseItemId > 0 AND si.purchaseItemId = stock_base.purchaseItemId)
+                    OR
+                    ((si.purchaseItemId IS NULL OR si.purchaseItemId = 0) AND si.inv_chassis = stock_base.chassis_no AND si.inv_inv_date > stock_base.invoice_date)
+                )
                 AND si.inv_inv_date <= ? AND si.status != 0
         `;
 
@@ -1685,7 +1705,11 @@ const getStockSplitupTotalsAll = async (req, res) => {
             LEFT JOIN tbl_branch b
                 ON b.b_id = stock_base.branch_id
             LEFT JOIN tbl_invoice_labour si
-                ON si.inv_chassis = stock_base.chassis_no
+                ON (
+                    (si.purchaseItemId IS NOT NULL AND si.purchaseItemId > 0 AND si.purchaseItemId = stock_base.purchaseItemId)
+                    OR
+                    ((si.purchaseItemId IS NULL OR si.purchaseItemId = 0) AND si.inv_chassis = stock_base.chassis_no AND si.inv_inv_date > stock_base.invoice_date)
+                )
                 AND si.inv_inv_date <= ? AND si.status != 0
         `;
 

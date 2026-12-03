@@ -1,5 +1,5 @@
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `ResetAllPasswordsTo123`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `ResetAllPasswordsTo123`()
 BEGIN
     -- This uses the pre-computed Bcrypt hash for "123"
     UPDATE tbl_login 
@@ -11,7 +11,7 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp1_alter_customer_address_length`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `sp1_alter_customer_address_length`()
 BEGIN
     ALTER TABLE tbl_invoice_labour
         MODIFY COLUMN inv_cus_addres VARCHAR(1000) NOT NULL;
@@ -22,7 +22,7 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp2_alter_tbl_proforma`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `sp2_alter_tbl_proforma`()
 BEGIN
     ALTER TABLE tbl_proforma
     ADD COLUMN pro_missal3 VARCHAR(255) DEFAULT '',
@@ -31,7 +31,7 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp3_create_tax_slab_and_labour_code_add_taxid`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `sp3_create_tax_slab_and_labour_code_add_taxid`()
 BEGIN
     -- Create tbl_tax_slab
     CREATE TABLE IF NOT EXISTS tbl_tax_slab (
@@ -62,7 +62,7 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp4_update_labour_tax_data`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `sp4_update_labour_tax_data`()
 BEGIN
     DECLARE done INT DEFAULT 0;
 
@@ -155,7 +155,7 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp5_create_brand_config`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `sp5_create_brand_config`()
 BEGIN
 
     -- Drop the existing table
@@ -253,7 +253,7 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_clear_all_data`()
+CREATE DEFINER=`sarathy`@`%` PROCEDURE `sp_clear_all_data`()
 BEGIN
     -- Disable FK checks
     SET FOREIGN_KEY_CHECKS = 0;

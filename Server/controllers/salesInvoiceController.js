@@ -1200,7 +1200,7 @@ const saveInvoice = async (req, res) => {
 
         // 🔹 Fetch vehicle details using chassis number, scoped to the current branch
         const [purchaseRows] = await conn.execute(
-            `SELECT pi.materialsId, pi.color_id, pi.product_id, pi.purchaseItemBillId
+            `SELECT pi.purchaseItemId, pi.materialsId, pi.color_id, pi.product_id, pi.purchaseItemBillId
              FROM purchaseitem pi
              LEFT JOIN purchaseitembill pb ON pi.purchaseItemBillId = pb.purchaseItemBillId
              WHERE pi.chassis_no = ?
@@ -1217,6 +1217,7 @@ const saveInvoice = async (req, res) => {
         const vehicleCode = purchaseRows[0].materialsId;
         const colorCode = purchaseRows[0].color_id;
         const productId = purchaseRows[0].product_id;
+        const purchaseItemId = purchaseRows[0].purchaseItemId;
         const purchaseItemBillId = purchaseRows[0].purchaseItemBillId;
 
         const insertSql = `
@@ -1255,9 +1256,10 @@ const saveInvoice = async (req, res) => {
                 inv_pincode,
                 status,
                 inv_color_code,
-                inv_product_id
+                inv_product_id,
+                purchaseItemId
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
         `;
 
         const parsedDate = invoiceDate ? new Date(invoiceDate) : new Date();
@@ -1304,7 +1306,8 @@ const saveInvoice = async (req, res) => {
             cess || 0,
             pincode || '',
             colorCode,        // inv_color_code ← color_id
-            productId         // inv_product_id ← product_id
+            productId,        // inv_product_id ← product_id
+            purchaseItemId
         ];
 
         const [result] = await conn.execute(insertSql, params);
