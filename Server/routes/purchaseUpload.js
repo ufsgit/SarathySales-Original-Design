@@ -117,7 +117,7 @@ router.post('/upload', upload.single('excelFile'), async (req, res) => {
             const chassisNo = String(row['Chassis No'] || '').trim();
             const engineNo = String(row['Engine No'] || '').trim();
             const modelCode = String(row['Model Code'] || '').trim();
-            const excelCost = parseFloat(row['COST'] || row['Cost'] || row['Amount'] || row['Basic Price'] || row['Basic Value'] || 0);
+            const excelCost = parseFloat(String(row['COST'] || row['Cost'] || row['Amount'] || row['Basic Price'] || row['Basic Value'] || 0).replace(/,/g, ''));
 
             if (!invoiceNo || !branchNameExcel || !chassisNo || !engineNo || !modelCode) {
                 await conn.rollback();
@@ -220,7 +220,7 @@ router.post('/upload', upload.single('excelFile'), async (req, res) => {
             const colorCode = String(row['CCODE'] || '').trim();
             const colorName = String(row['Color'] || '').trim();
             const saleType = String(row['Sale Type'] || 'Stock').trim();
-            const excelCost = parseFloat(row['COST'] || row['Cost'] || row['Amount'] || row['Basic Price'] || row['Basic Value'] || 0);
+            const excelCost = parseFloat(String(row['COST'] || row['Cost'] || row['Amount'] || row['Basic Price'] || row['Basic Value'] || 0).replace(/,/g, ''));
 
             const modelFamily = String(row['Model Family'] || '').trim();
             let overallAge = '';
@@ -276,7 +276,7 @@ router.post('/upload', upload.single('excelFile'), async (req, res) => {
                             total_bill_amount = ?, purc_basic_total = ?, 
                             purc_tax_total = ?, purc_grand_total = ? 
                          WHERE purchaseItemBillId = ?`,
-                        [calculatedTotal, uiBasic, uiTax, uiGrand, billId]
+                        [calculatedTotal, uiBasic, uiTax, (uiGrand > 0 ? uiGrand : calculatedTotal), billId]
                     );
                     invoicesProcessed.add(invoiceNo);
                 }
@@ -290,7 +290,7 @@ router.post('/upload', upload.single('excelFile'), async (req, res) => {
                     [
                         invoiceNo, effectiveBranchId, invoiceDate, invoiceTime, supplierName, vendorAddress,
                         rcNo, rcDate, hsnCode, gstin,
-                        uiBasic, uiTax, uiGrand, calculatedTotal
+                        uiBasic, uiTax, (uiGrand > 0 ? uiGrand : calculatedTotal), calculatedTotal
                     ]
                 );
                 billId = billResult.insertId;
@@ -484,7 +484,7 @@ router.post('/upload', upload.single('excelFile'), async (req, res) => {
 //             const colorCode = String(row['CCODE'] || '').trim();
 //             const colorName = String(row['Color'] || '').trim();
 //             const saleType = String(row['Sale Type'] || 'Stock').trim();
-//             const excelCost = parseFloat(row['COST'] || row['Cost'] || row['Amount'] || row['Basic Price'] || row['Basic Value'] || 0);
+//             const excelCost = parseFloat(String(row['COST'] || row['Cost'] || row['Amount'] || row['Basic Price'] || row['Basic Value'] || 0).replace(/,/g, ''));
 
 //             const modelFamily = String(row['Model Family'] || '').trim();
 //             const itemHsnCode = String(row['HSN Code'] || '').trim();
