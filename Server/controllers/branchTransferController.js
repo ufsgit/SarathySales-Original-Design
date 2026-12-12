@@ -117,9 +117,10 @@ const getAvailableStock = async (req, res) => {
                 pi.materialsId AS p_code,
                 pb.invoiceDate AS stock_date,
                 pb.total_bill_amount AS total_bill_amount,
-                pi.lc_rate AS lc_rate
+                COALESCE(lc.purchase_cost, 0) AS lc_rate
             FROM purchaseitem pi
             JOIN purchaseitembill pb ON pb.purchaseItemBillId = pi.purchaseItemBillId
+            LEFT JOIN tbl_labour_code lc ON lc.labour_code = pi.materialsId
             LEFT JOIN (
                 SELECT bt1.*
                 FROM tbl_branch_transfer bt1
@@ -185,7 +186,7 @@ const listBranchTransfers = async (req, res) => {
     const offset = (page - 1) * limit;
 
     try {
-        let conditions = [];
+        let conditions = ["tbl_branch_transfer.status <> '0'"];
         let params = [];
 
         if (branchId) {
@@ -311,15 +312,15 @@ const saveBranchTransfer = async (req, res) => {
         let vehicleColorId = (firstItem.colorId || firstItem.colorCode || '').toString().trim();
         const productId = (firstItem.productId || firstItem.pCode || '').toString().trim();
 
-        // Force amount to be lc_rate from purchaseitem
-        const itemChassisNo = (firstItem.chassisNo || '').toString().trim();
-        if (itemChassisNo) {
-            const [rateRows] = await conn.execute(
-                `SELECT lc_rate FROM purchaseitem WHERE chassis_no = ? AND item_status = 'Available' ORDER BY purchaseItemId DESC LIMIT 1`,
-                [itemChassisNo]
+        // Force amount to be purchase_cost from tbl_labour_code by vehicle_code (pCode)
+        const vehicleCode = (firstItem.pCode || '').toString().trim();
+        if (vehicleCode) {
+            const [costRows] = await conn.execute(
+                `SELECT purchase_cost FROM tbl_labour_code WHERE labour_code = ? LIMIT 1`,
+                [vehicleCode]
             );
-            if (rateRows.length && rateRows[0].lc_rate != null) {
-                amount = Number(rateRows[0].lc_rate);
+            if (costRows.length && costRows[0].purchase_cost != null) {
+                amount = Number(costRows[0].purchase_cost);
             }
         }
 
@@ -387,7 +388,7 @@ const saveBranchTransfer = async (req, res) => {
                 vehicleColorId,
                 productId,
                 amount,
-                'Transferred'
+                1
             ]
         );
         const lcId = result.insertId;
@@ -448,7 +449,7 @@ const saveBranchTransfer = async (req, res) => {
                         sourceItem.purc_gstin || '',
                         sourceItem.purc_basic_total || 0,
                         sourceItem.purc_tax_total || 0,
-                        sourceItem.purc_grand_total || 0
+                        Math.round(amount || 0)
                     ]
                 );
                 const newBillId = billResult.insertId;

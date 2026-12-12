@@ -837,9 +837,48 @@ const deletePurchaseInvoice = async (req, res) => {
             await updateStockQuantity(conn, productId, branchId, -count);
         }
 
-        // 4. Delete items and bill
+        // 4. Delete items and bill (and revert branch transfer if applicable)
+        const [billRows] = await conn.execute(
+            'SELECT invoiceNo, purch_branchId FROM purchaseitembill WHERE purchaseItemBillId = ?',
+            [id]
+        );
+
         await conn.execute('DELETE FROM purchaseitem WHERE purchaseItemBillId = ?', [id]);
         await conn.execute('DELETE FROM purchaseitembill WHERE purchaseItemBillId = ?', [id]);
+
+        if (billRows.length > 0) {
+            const { invoiceNo, purch_branchId } = billRows[0];
+            const [btRows] = await conn.execute(
+                `SELECT * FROM tbl_branch_transfer WHERE debit_note_no = ? AND lnstitute_branch_id = ? AND status <> 0 LIMIT 1`,
+                [invoiceNo, purch_branchId]
+            );
+
+            if (btRows.length > 0) {
+                const bt = btRows[0];
+                if (bt.chassis_no) {
+                    const [srcItems] = await conn.execute(
+                        `SELECT pi.purchaseItemId, pi.product_id
+                         FROM purchaseitem pi
+                         JOIN purchaseitembill pb ON pi.purchaseItemBillId = pb.purchaseItemBillId
+                         WHERE pi.chassis_no = ? AND pi.item_status = 'Transfered' AND pb.purch_branchId = ?
+                         ORDER BY pi.purchaseItemId DESC
+                         LIMIT 1`,
+                        [bt.chassis_no, bt.ic_branch]
+                    );
+
+                    if (srcItems.length > 0) {
+                        await conn.execute(
+                            `UPDATE purchaseitem SET item_status = 'Available' WHERE purchaseItemId = ?`,
+                            [srcItems[0].purchaseItemId]
+                        );
+                        if (srcItems[0].product_id) {
+                            await updateStockQuantity(conn, srcItems[0].product_id, bt.ic_branch, 1);
+                        }
+                    }
+                }
+                await conn.execute(`UPDATE tbl_branch_transfer SET status = 0 WHERE lc_id = ?`, [bt.lc_id]);
+            }
+        }
 
         await conn.commit();
         res.json({ success: true, message: 'Purchase invoice deleted successfully.' });

@@ -233,7 +233,7 @@
                       </div>
                       <div class="form-group">
                           <label>Basic Amount:</label>
-                          <input type="number" class="form-control readonly" [value]="basicAmount()" name="basicAmount" readonly>
+                          <input type="number" class="form-control" [class.readonly]="!isAdmin()" [readonly]="!isAdmin()" [ngModel]="basicAmount()" (ngModelChange)="basicAmount.set($event); recalculateTotalAmount()" name="basicAmount">
                       </div>
                       <div class="form-group">
                           <label>Discount Amount:</label>
@@ -241,19 +241,19 @@
                       </div>
                       <div class="form-group">
                           <label>Taxable Amount:</label>
-                          <input type="number" class="form-control readonly" [value]="taxableAmount()" readonly>
+                          <input type="number" class="form-control" [class.readonly]="!isAdmin()" [readonly]="!isAdmin()" [ngModel]="taxableAmount()" (ngModelChange)="taxableAmount.set($event); totalAmount.set(+(taxableAmount() ?? 0) + +(sgst() ?? 0) + +(cgst() ?? 0) + +(cess() ?? 0))" name="taxableAmount">
                       </div>
                       <div class="form-group">
                           <label>SGST({{ taxInfo().sgstPer }}%):</label>
-                          <input type="number" class="form-control readonly" [value]="sgst()" readonly>
+                          <input type="number" class="form-control" [class.readonly]="!isAdmin()" [readonly]="!isAdmin()" [ngModel]="sgst()" (ngModelChange)="sgst.set($event); totalAmount.set(+(taxableAmount() ?? 0) + +(sgst() ?? 0) + +(cgst() ?? 0) + +(cess() ?? 0))" name="sgst">
                       </div>
                       <div class="form-group">
                           <label>CGST({{ taxInfo().cgstPer }}%):</label>
-                          <input type="number" class="form-control readonly" [value]="cgst()" readonly>
+                          <input type="number" class="form-control" [class.readonly]="!isAdmin()" [readonly]="!isAdmin()" [ngModel]="cgst()" (ngModelChange)="cgst.set($event); totalAmount.set(+(taxableAmount() ?? 0) + +(sgst() ?? 0) + +(cgst() ?? 0) + +(cess() ?? 0))" name="cgst">
                       </div>
                       <div class="form-group">
                           <label>CESS({{ taxInfo().cessPer }}%):</label>
-                          <input type="number" class="form-control readonly" [value]="cess()" name="cess" readonly>
+                          <input type="number" class="form-control" [class.readonly]="!isAdmin()" [readonly]="!isAdmin()" [ngModel]="cess()" (ngModelChange)="cess.set($event); totalAmount.set(+(taxableAmount() ?? 0) + +(sgst() ?? 0) + +(cgst() ?? 0) + +(cess() ?? 0))" name="cess">
                       </div>
                   </div>
   

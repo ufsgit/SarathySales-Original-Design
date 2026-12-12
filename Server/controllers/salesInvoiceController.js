@@ -459,17 +459,24 @@ const createSalesPdf = async (req, res) => {
                 doc.font('Times-Roman').text(data.inv_inv_date ? new Date(data.inv_inv_date).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata' }) : '', fieldX4, detailY);
 
                 detailY += 12;
-                const billedAddr = `${data.inv_cus_addres || ''}\n${data.inv_place || ''} ${data.inv_pincode || ''}\nPincode : ${data.inv_pincode || ''}\nKerala[State Code :32] INDIA`;
+                const cleanAddr = (data.inv_cus_addres || '').replace(/\r/g, '');
+                const billedAddr = `${cleanAddr}\nPincode : ${data.inv_pincode || ''}\nKerala[State Code :32] INDIA`;
                 const billedAddrH = doc.heightOfString(billedAddr, { width: 250, size: 7.5 });
                 doc.font('Times-Roman').text(billedAddr, fieldX2, detailY, { width: 250 });
 
                 // Right side fields continue while address is drawing
                 doc.font('Times-Bold').text('Hypothecation', fieldX3, detailY);
                 doc.text(':', fieldX4 - 10, detailY);
-                doc.font('Times-Bold').text(data.inv_hypothication || 'BAJAJ FINANCE LTD', fieldX4, detailY, { width: 100 });
+                const hypValue = data.inv_hypothication || 'BAJAJ FINANCE LTD';
+                doc.font('Times-Bold').text(hypValue, fieldX4, detailY, { width: 100 });
 
-                const hypH = doc.heightOfString(data.inv_hypothication || 'BAJAJ FINANCE LTD', { width: 100, size: 7.5 });
+                const hypH = doc.heightOfString(hypValue, { width: 100, size: 7.5 });
                 let rightY = detailY + Math.max(12, hypH);
+                if (data.inv_place) {
+                    doc.font('Times-Roman').text(data.inv_place, fieldX4, rightY, { width: 100 });
+                    const placeH = doc.heightOfString(data.inv_place, { width: 100, size: 7.5 });
+                    rightY += Math.max(12, placeH);
+                }
 
                 doc.font('Times-Bold').text('Fin Dues', fieldX3, rightY);
                 doc.text(':', fieldX4 - 10, rightY);
@@ -957,17 +964,24 @@ const createRtoBillPdf = async (req, res) => {
                 doc.font('Times-Roman').text(data.inv_inv_date ? new Date(data.inv_inv_date).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata' }) : '', fieldX4, detailY);
 
                 detailY += 12;
-                const billedAddr = `${data.inv_cus_addres || ''}\n${data.inv_place || ''} ${data.inv_pincode || ''}\nPincode : ${data.inv_pincode || ''}\nKerala[State Code :32] INDIA`;
+                const cleanAddr = (data.inv_cus_addres || '').replace(/\r/g, '');
+                const billedAddr = `${cleanAddr}\nPincode : ${data.inv_pincode || ''}\nKerala[State Code :32] INDIA`;
                 const billedAddrH = doc.heightOfString(billedAddr, { width: 250, size: 7.5 });
                 doc.font('Times-Roman').text(billedAddr, fieldX2, detailY, { width: 250 });
 
                 // Right side fields continue while address is drawing
                 doc.font('Times-Bold').text('Hypothecation', fieldX3, detailY);
                 doc.text(':', fieldX4 - 10, detailY);
-                doc.font('Times-Bold').text(data.inv_hypothication || 'BAJAJ FINANCE LTD', fieldX4, detailY, { width: 100 });
+                const hypValue = data.inv_hypothication || 'BAJAJ FINANCE LTD';
+                doc.font('Times-Bold').text(hypValue, fieldX4, detailY, { width: 100 });
 
-                const hypH = doc.heightOfString(data.inv_hypothication || 'BAJAJ FINANCE LTD', { width: 100, size: 7.5 });
+                const hypH = doc.heightOfString(hypValue, { width: 100, size: 7.5 });
                 let rightY = detailY + Math.max(12, hypH);
+                if (data.inv_place) {
+                    doc.font('Times-Roman').text(data.inv_place, fieldX4, rightY, { width: 100 });
+                    const placeH = doc.heightOfString(data.inv_place, { width: 100, size: 7.5 });
+                    rightY += Math.max(12, placeH);
+                }
 
                 doc.font('Times-Bold').text('Fin Dues', fieldX3, rightY);
                 doc.text(':', fieldX4 - 10, rightY);
